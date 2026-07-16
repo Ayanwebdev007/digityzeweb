@@ -133,8 +133,25 @@ function Hero() {
       </div>
 
       {/* Customer Success Gallery directly under the banner */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-20 mb-16 relative">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 sm:mt-16 mb-16 relative">
         <ScrollReveal delay={100}>
+          
+          {/* Official Registrations / Logos Section */}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-8 sm:gap-16 mb-14 pb-10">
+            <div className="flex flex-col items-center group">
+              <img src="/images/dpiit-logo.png" alt="Startup India DPIIT Recognized" className="h-12 sm:h-14 object-contain opacity-90 group-hover:opacity-100 transition-all duration-500 hover:scale-105 mb-3" />
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Recognized By</span>
+            </div>
+            
+            <div className="hidden sm:block w-px h-16 bg-slate-200"></div>
+            <div className="sm:hidden w-16 h-px bg-slate-200"></div>
+            
+            <div className="flex flex-col items-center group">
+              <img src="/images/msme-udyam.jpeg" alt="MSME Udyam Registered" className="h-12 sm:h-14 object-contain opacity-90 group-hover:opacity-100 transition-all duration-500 hover:scale-105 mix-blend-multiply mb-3" />
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Registered With</span>
+            </div>
+          </div>
+
           <div className="text-center mb-16">
             <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase bg-blue-50 text-brand-primary border border-blue-100 mb-4">
               <span className="w-1.5 h-1.5 rounded-full bg-brand-accent animate-pulse" />

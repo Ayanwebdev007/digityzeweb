@@ -17,6 +17,7 @@ const Platforms = lazy(() => import('./pages/Platforms'));
 const CallEasy = lazy(() => import('./pages/CallEasy'));
 const Careers = lazy(() => import('./pages/Careers'));
 const EliteAgency = lazy(() => import('./pages/EliteAgency'));
+const ManufacturingIndustry = lazy(() => import('./pages/ManufacturingIndustry'));
 
 // Admin routes — Firebase + react-quill-new only load when visiting /admin/*
 const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'));
@@ -74,6 +75,7 @@ export default function App() {
               <Route path="/careers" element={<Careers />} />
               <Route path="/delhi-software-development-digital-marketing-agency" element={<EliteAgency />} />
               <Route path="/elite-digital-agency" element={<EliteAgency />} />
+              <Route path="/manufacturing-industry" element={<ManufacturingIndustry />} />
 
               {/* Admin Routes */}
               <Route path="/admin/login" element={<AdminLogin />} />
