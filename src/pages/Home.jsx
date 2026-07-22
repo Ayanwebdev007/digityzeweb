@@ -52,7 +52,7 @@ function Hero() {
   return (
     <section id="hero" className="relative bg-white pt-14 sm:pt-16 lg:pt-18 pb-8">
       {/* Edge-Spaced Rounded Visual Banner Slider */}
-      <div className="mx-4 sm:mx-8 lg:mx-12 mt-2 mb-2 rounded-[32px] overflow-hidden relative h-[450px] sm:h-[500px] lg:h-[550px] bg-slate-900 border border-slate-800">
+      <div className="mx-4 sm:mx-8 lg:mx-12 mt-2 mb-2 rounded-[32px] overflow-hidden relative h-[450px] sm:h-[500px] lg:h-[550px] bg-slate-900">
         
         {slides.map((slide, idx) => (
           <div
@@ -133,22 +133,21 @@ function Hero() {
       </div>
 
       {/* Customer Success Gallery directly under the banner */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 sm:mt-16 mb-16 relative">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 sm:mt-14 mb-16 relative">
         <ScrollReveal delay={100}>
           
           {/* Official Registrations / Logos Section */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-8 sm:gap-16 mb-14 pb-10">
-            <div className="flex flex-col items-center group">
-              <img src="/images/dpiit-logo.png" alt="Startup India DPIIT Recognized" className="h-12 sm:h-14 object-contain opacity-90 group-hover:opacity-100 transition-all duration-500 hover:scale-105 mb-3" />
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Recognized By</span>
+          <div className="flex flex-row items-center justify-center gap-4 sm:gap-16 mb-10 pb-4 sm:mb-14 px-2">
+            <div className="flex flex-col items-center group flex-1 sm:flex-initial">
+              <img src="/images/dpiit-logo.png" alt="Startup India DPIIT Recognized" className="h-10 sm:h-14 object-contain opacity-90 group-hover:opacity-100 transition-all duration-500 hover:scale-105 mb-2" />
+              <span className="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-widest text-center">Recognized By</span>
             </div>
             
-            <div className="hidden sm:block w-px h-16 bg-slate-200"></div>
-            <div className="sm:hidden w-16 h-px bg-slate-200"></div>
+            <div className="w-px h-12 sm:h-16 bg-slate-200 flex-shrink-0"></div>
             
-            <div className="flex flex-col items-center group">
-              <img src="/images/msme-udyam.jpeg" alt="MSME Udyam Registered" className="h-12 sm:h-14 object-contain opacity-90 group-hover:opacity-100 transition-all duration-500 hover:scale-105 mix-blend-multiply mb-3" />
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Registered With</span>
+            <div className="flex flex-col items-center group flex-1 sm:flex-initial">
+              <img src="/images/msme-udyam.jpeg" alt="MSME Udyam Registered" className="h-10 sm:h-14 object-contain opacity-90 group-hover:opacity-100 transition-all duration-500 hover:scale-105 mix-blend-multiply mb-2" />
+              <span className="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-widest text-center">Registered With</span>
             </div>
           </div>
 
@@ -730,7 +729,7 @@ function MainServices() {
 
                 {/* Bottom content with Title, Bullet Tags & Button */}
                 <div className="absolute inset-x-0 bottom-0 p-5 sm:p-8 md:p-10 flex flex-col justify-end text-left z-10">
-                  <h3 className="text-[20px] sm:text-3xl font-black text-white leading-[1.1] sm:leading-none tracking-tight mb-3 sm:mb-5 group-hover:text-brand-accent transition-colors duration-300">
+                  <h3 className="text-[20px] sm:text-3xl font-black text-white leading-[1.1] sm:leading-none tracking-tight mb-3 sm:mb-5">
                     {item.title}
                   </h3>
                   
