@@ -1,0 +1,27 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // Admins are signed-in Firebase Auth users (keep public sign-up disabled).
+    function isAdmin() {
+      return request.auth != null;
+    }
+
+    // ---------- Blog images ----------
+    match /blog_images/{file=**} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ---------- Career resumes (public upload, admin-only access) ----------
+    match /career_resumes/{role}/{file} {
+      allow create: if
+        request.resource.size < 5 * 1024 * 1024 &&
+        request.resource.contentType.matches(
+          'application/(pdf|msword|vnd\\.openxmlformats-officedocument\\.wordprocessingml\\.document)'
+        );
+      allow read, delete: if isAdmin();
+    }
+  }
+}

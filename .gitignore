@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Firebase local-only files
+.secret.local
+functions/.env.local
+.firebase/

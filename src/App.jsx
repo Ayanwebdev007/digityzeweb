@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
@@ -16,6 +16,7 @@ const CaseStudies = lazy(() => import('./pages/CaseStudies'));
 const Platforms = lazy(() => import('./pages/Platforms'));
 const CallEasy = lazy(() => import('./pages/CallEasy'));
 const Careers = lazy(() => import('./pages/Careers'));
+const CareerDetail = lazy(() => import('./pages/CareerDetail'));
 const EliteAgency = lazy(() => import('./pages/EliteAgency'));
 const ManufacturingIndustry = lazy(() => import('./pages/ManufacturingIndustry'));
 
@@ -23,6 +24,7 @@ const ManufacturingIndustry = lazy(() => import('./pages/ManufacturingIndustry')
 const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const BlogEditor = lazy(() => import('./pages/admin/BlogEditor'));
+const AdminCareer = lazy(() => import('./pages/admin/AdminCareer'));
 const ProtectedRoute = lazy(() => import('./components/admin/ProtectedRoute'));
 
 // Minimal loading fallback — keeps CLS low
@@ -40,7 +42,7 @@ function Layout({ children }) {
   const isAdminPath = location.pathname.startsWith('/admin');
   
   if (isAdminPath) {
-    return <div className="min-h-screen bg-slate-900 text-slate-100 font-sans">{children}</div>;
+    return <div className="min-h-screen bg-slate-50 text-slate-900 font-sans">{children}</div>;
   }
 
   return (
@@ -73,11 +75,13 @@ export default function App() {
               <Route path="/platforms" element={<Platforms />} />
               <Route path="/calleasy" element={<CallEasy />} />
               <Route path="/careers" element={<Careers />} />
+              <Route path="/careers/:slug" element={<CareerDetail />} />
               <Route path="/delhi-software-development-digital-marketing-agency" element={<EliteAgency />} />
               <Route path="/elite-digital-agency" element={<EliteAgency />} />
               <Route path="/manufacturing-industry" element={<ManufacturingIndustry />} />
 
               {/* Admin Routes */}
+              <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
               <Route path="/admin/login" element={<AdminLogin />} />
               <Route path="/admin/dashboard" element={
                 <ProtectedRoute>
@@ -92,6 +96,11 @@ export default function App() {
               <Route path="/admin/editor/:id" element={
                 <ProtectedRoute>
                   <BlogEditor />
+                </ProtectedRoute>
+              } />
+              <Route path="/admin/career" element={
+                <ProtectedRoute>
+                  <AdminCareer />
                 </ProtectedRoute>
               } />
             </Routes>

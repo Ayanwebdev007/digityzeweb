@@ -17,6 +17,7 @@ const staticRoutes = [
   '/insights',
   '/case-studies',
   '/careers',
+  '/careers/business-consultant',
   '/contact',
   '/calleasy',
   '/delhi-software-development-digital-marketing-agency'

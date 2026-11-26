@@ -1,0 +1,59 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Admins are signed-in Firebase Auth users. Keep public sign-up DISABLED in
+    // Firebase Console → Authentication → Settings → User actions, otherwise
+    // anyone could create an account and read applicant data.
+    function isAdmin() {
+      return request.auth != null;
+    }
+
+    function isStr(v, maxLen) {
+      return v is string && v.size() <= maxLen;
+    }
+
+    // ---------- Blog / Insights ----------
+    match /insights/{document=**} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ---------- Career applications (public create, admin manage) ----------
+    match /careerApplications/{id} {
+      allow create: if
+        request.resource.data.keys().hasOnly([
+          'role', 'jobTitle', 'fullName', 'email', 'phone',
+          'location', 'experience', 'linkedin', 'resumePath', 'createdAt'
+        ]) &&
+        request.resource.data.keys().hasAll([
+          'role', 'jobTitle', 'fullName', 'email', 'phone',
+          'location', 'experience', 'resumePath', 'createdAt'
+        ]) &&
+        isStr(request.resource.data.role, 100) &&
+        isStr(request.resource.data.jobTitle, 150) &&
+        isStr(request.resource.data.fullName, 120) && request.resource.data.fullName.size() > 0 &&
+        isStr(request.resource.data.email, 254) && request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$') &&
+        isStr(request.resource.data.phone, 30) && request.resource.data.phone.size() > 0 &&
+        isStr(request.resource.data.location, 120) &&
+        isStr(request.resource.data.experience, 60) &&
+        (!('linkedin' in request.resource.data) || isStr(request.resource.data.linkedin, 300)) &&
+        isStr(request.resource.data.resumePath, 300) && request.resource.data.resumePath.matches('career_resumes/.+') &&
+        request.resource.data.createdAt == request.time;
+
+      allow read, update, delete: if isAdmin();
+    }
+
+    // ---------- "Notify me" requests for closed roles ----------
+    match /careerNotifications/{id} {
+      allow create: if
+        request.resource.data.keys().hasOnly(['email', 'role', 'createdAt']) &&
+        isStr(request.resource.data.email, 254) && request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$') &&
+        isStr(request.resource.data.role, 150) &&
+        request.resource.data.createdAt == request.time;
+
+      allow read, update, delete: if isAdmin();
+    }
+  }
+}

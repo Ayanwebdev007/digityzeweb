@@ -1,0 +1,61 @@
+# Deploys the Firebase backend (security rules + email Cloud Function) whenever
+# those files change on main. The website itself is deployed by Render on every push.
+#
+# One-time setup: add a repository secret named FIREBASE_SERVICE_ACCOUNT containing
+# the JSON key of a Google Cloud service account with deploy permissions.
+name: Deploy Firebase backend
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - firestore.rules
+      - storage.rules
+      - firebase.json
+      - .firebaserc
+      - functions/**
+      - .github/workflows/firebase-deploy.yml
+  workflow_dispatch: {}
+
+concurrency:
+  group: firebase-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+
+      - name: Install function dependencies
+        working-directory: functions
+        run: npm ci
+
+      - name: Write service account credentials
+        env:
+          SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$SA_JSON" ]; then
+            echo "::error::Repository secret FIREBASE_SERVICE_ACCOUNT is missing."
+            exit 1
+          fi
+          printf '%s' "$SA_JSON" > "$RUNNER_TEMP/sa.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+
+      - name: Deploy rules and functions
+        run: >
+          npx -y firebase-tools@13.35.1 deploy
+          --only firestore:rules,storage,functions
+          --project digityzewebsite
+          --non-interactive --force
+
+      - name: Remove credentials
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"
