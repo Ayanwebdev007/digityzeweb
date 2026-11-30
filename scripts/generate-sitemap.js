@@ -20,6 +20,7 @@ const staticRoutes = [
   '/careers/business-consultant',
   '/contact',
   '/calleasy',
+  '/construction-websites',
   '/delhi-software-development-digital-marketing-agency'
 ];
 

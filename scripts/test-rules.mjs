@@ -78,6 +78,39 @@ await expect('change application status', false, () => updateDoc(doc(db, 'career
 await expect('submit notify request', true, () =>
   addDoc(collection(db, 'careerNotifications'), { email: 'n@example.com', role: 'Product Manager', createdAt: serverTimestamp() }));
 await expect('read notify requests', false, () => getDocs(collection(db, 'careerNotifications')));
+
+const validLead = () => ({
+  fullName: 'John Smith',
+  company: 'Smith Construction LLC',
+  email: 'john@example.com',
+  phone: '(555) 123-4567',
+  state: 'TX',
+  interest: 'Website + free personalized demo',
+  message: 'Roofing, Dallas',
+  refCompany: 'Smith Construction LLC',
+  source: 'construction-websites',
+  createdAt: serverTimestamp(),
+});
+let leadId;
+await expect('submit valid construction lead', true, async () => {
+  leadId = (await addDoc(collection(db, 'constructionLeads'), validLead())).id;
+});
+await expect('submit lead with only required fields', true, () =>
+  addDoc(collection(db, 'constructionLeads'), {
+    fullName: 'A', company: 'B', email: 'a@b.co', phone: '1', createdAt: serverTimestamp(),
+  }));
+await expect('submit lead with extra field', false, () =>
+  addDoc(collection(db, 'constructionLeads'), { ...validLead(), status: 'won' }));
+await expect('submit lead with bad email', false, () =>
+  addDoc(collection(db, 'constructionLeads'), { ...validLead(), email: 'nope' }));
+await expect('submit lead with empty company', false, () =>
+  addDoc(collection(db, 'constructionLeads'), { ...validLead(), company: '' }));
+await expect('submit lead with oversized message', false, () =>
+  addDoc(collection(db, 'constructionLeads'), { ...validLead(), message: 'x'.repeat(2001) }));
+await expect('submit lead with fake date', false, () =>
+  addDoc(collection(db, 'constructionLeads'), { ...validLead(), createdAt: new Date(2000, 0, 1) }));
+await expect('read leads list', false, () => getDocs(collection(db, 'constructionLeads')));
+await expect('change lead status', false, () => updateDoc(doc(db, 'constructionLeads', leadId), { status: 'won' }));
 await expect('write unknown collection', false, () => addDoc(collection(db, 'other'), { a: 1 }));
 
 console.log('\n— Admin (signed in) —');
@@ -90,6 +123,10 @@ await expect('write insights', true, () => setDoc(doc(db, 'insights', 'test-post
 await expect('upload to blog_images', true, () => uploadBytes(ref(storage, 'blog_images/x.png'), pdf, { contentType: 'image/png' }));
 await expect('delete resume', true, () => deleteObject(ref(storage, resumePath)));
 await expect('delete application', true, () => deleteDoc(doc(db, 'careerApplications', appId)));
+await expect('read leads list', true, () => getDocs(collection(db, 'constructionLeads')));
+await expect('change lead status + notes', true, () =>
+  updateDoc(doc(db, 'constructionLeads', leadId), { status: 'contacted', notes: 'Called, wants demo' }));
+await expect('delete lead', true, () => deleteDoc(doc(db, 'constructionLeads', leadId)));
 await signOut(auth);
 
 await deleteApp(app);

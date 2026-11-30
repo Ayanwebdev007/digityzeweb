@@ -52,6 +52,8 @@
 
   /* Font Family */
   --font-sans: 'General Sans', system-ui, -apple-system, sans-serif;
+  /* Condensed display face — loaded only on pages that use it (e.g. /construction-websites) */
+  --font-display: 'Oswald', 'General Sans', system-ui, sans-serif;
 
   /* Custom spacing */
   --spacing-18: 4.5rem;
@@ -63,6 +65,12 @@
   --animate-pulse-glow: pulse-glow 2s ease-in-out infinite;
   --animate-float: float 6s ease-in-out infinite;
   --animate-gradient-shift: gradient-shift 8s ease infinite;
+  --animate-marquee: marquee 40s linear infinite;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
 }
 
 @keyframes fade-up {

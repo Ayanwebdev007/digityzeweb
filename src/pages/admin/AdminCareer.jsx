@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { collection, deleteDoc, doc, onSnapshot, orderBy, query, updateDoc } from 'firebase/firestore';
+import { deleteDoc, doc, updateDoc } from 'firebase/firestore';
 import { deleteObject, getDownloadURL, ref } from 'firebase/storage';
 import { db, storage } from '../../config/firebase';
 import AdminLayout from '../../components/admin/AdminLayout';
+import StateBox from '../../components/admin/StateBox';
+import { downloadCsv, formatDate, toCsv, useCollection } from '../../components/admin/adminData';
 
 const STATUSES = [
   { value: 'new', label: 'New', className: 'bg-blue-50 text-blue-700 border-blue-200' },
@@ -12,71 +14,6 @@ const STATUSES = [
   { value: 'rejected', label: 'Rejected', className: 'bg-slate-100 text-slate-600 border-slate-200' },
 ];
 const statusMeta = (value) => STATUSES.find((s) => s.value === value) ?? STATUSES[0];
-
-const formatDate = (ts) =>
-  ts?.toDate
-    ? ts.toDate().toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-    : '—';
-
-function useCollection(name) {
-  const [state, setState] = useState({ items: [], loading: true, error: null });
-
-  useEffect(() => {
-    const q = query(collection(db, name), orderBy('createdAt', 'desc'));
-    return onSnapshot(
-      q,
-      (snap) => setState({ items: snap.docs.map((d) => ({ id: d.id, ...d.data() })), loading: false, error: null }),
-      (err) => {
-        console.error(`Failed to load ${name}:`, err);
-        setState({ items: [], loading: false, error: err });
-      }
-    );
-  }, [name]);
-
-  return state;
-}
-
-function toCsv(rows, columns) {
-  const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  return [columns.map((c) => esc(c.label)).join(','), ...rows.map((r) => columns.map((c) => esc(c.get(r))).join(','))].join('\n');
-}
-
-function downloadCsv(filename, csv) {
-  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-  const a = Object.assign(document.createElement('a'), { href: url, download: filename });
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
-function StateBox({ loading, error, empty, emptyText }) {
-  if (loading) {
-    return (
-      <div className="flex justify-center py-20">
-        <div className="animate-spin rounded-full h-10 w-10 border-2 border-slate-200 border-t-brand-accent" />
-      </div>
-    );
-  }
-  if (error) {
-    return (
-      <div className="bg-red-50 border border-red-200 text-red-700 rounded-2xl p-6 text-sm">
-        <p className="font-semibold">Couldn't load data.</p>
-        <p className="mt-1">
-          {error.code === 'permission-denied'
-            ? 'Permission denied — make sure the Firestore rules from firestore.rules are deployed.'
-            : error.message}
-        </p>
-      </div>
-    );
-  }
-  if (empty) {
-    return (
-      <div className="text-center py-20 bg-white rounded-2xl border border-slate-200 shadow-xs px-6">
-        <p className="text-slate-500 text-sm">{emptyText}</p>
-      </div>
-    );
-  }
-  return null;
-}
 
 function Applications() {
   const { items, loading, error } = useCollection('careerApplications');

@@ -19,12 +19,14 @@ const Careers = lazy(() => import('./pages/Careers'));
 const CareerDetail = lazy(() => import('./pages/CareerDetail'));
 const EliteAgency = lazy(() => import('./pages/EliteAgency'));
 const ManufacturingIndustry = lazy(() => import('./pages/ManufacturingIndustry'));
+const ConstructionWebsites = lazy(() => import('./pages/ConstructionWebsites'));
 
 // Admin routes — Firebase + react-quill-new only load when visiting /admin/*
 const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const BlogEditor = lazy(() => import('./pages/admin/BlogEditor'));
 const AdminCareer = lazy(() => import('./pages/admin/AdminCareer'));
+const AdminLeads = lazy(() => import('./pages/admin/AdminLeads'));
 const ProtectedRoute = lazy(() => import('./components/admin/ProtectedRoute'));
 
 // Minimal loading fallback — keeps CLS low
@@ -79,6 +81,7 @@ export default function App() {
               <Route path="/delhi-software-development-digital-marketing-agency" element={<EliteAgency />} />
               <Route path="/elite-digital-agency" element={<EliteAgency />} />
               <Route path="/manufacturing-industry" element={<ManufacturingIndustry />} />
+              <Route path="/construction-websites" element={<ConstructionWebsites />} />
 
               {/* Admin Routes */}
               <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
@@ -96,6 +99,11 @@ export default function App() {
               <Route path="/admin/editor/:id" element={
                 <ProtectedRoute>
                   <BlogEditor />
+                </ProtectedRoute>
+              } />
+              <Route path="/admin/leads" element={
+                <ProtectedRoute>
+                  <AdminLeads />
                 </ProtectedRoute>
               } />
               <Route path="/admin/career" element={

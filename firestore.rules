@@ -45,6 +45,30 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
+    // ---------- Construction website leads (public create, admin manage) ----------
+    match /constructionLeads/{id} {
+      allow create: if
+        request.resource.data.keys().hasOnly([
+          'fullName', 'company', 'email', 'phone', 'state', 'interest',
+          'message', 'refCompany', 'source', 'createdAt'
+        ]) &&
+        request.resource.data.keys().hasAll([
+          'fullName', 'company', 'email', 'phone', 'createdAt'
+        ]) &&
+        isStr(request.resource.data.fullName, 120) && request.resource.data.fullName.size() > 0 &&
+        isStr(request.resource.data.company, 120) && request.resource.data.company.size() > 0 &&
+        isStr(request.resource.data.email, 254) && request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$') &&
+        isStr(request.resource.data.phone, 30) && request.resource.data.phone.size() > 0 &&
+        (!('state' in request.resource.data) || isStr(request.resource.data.state, 10)) &&
+        (!('interest' in request.resource.data) || isStr(request.resource.data.interest, 100)) &&
+        (!('message' in request.resource.data) || isStr(request.resource.data.message, 2000)) &&
+        (!('refCompany' in request.resource.data) || isStr(request.resource.data.refCompany, 60)) &&
+        (!('source' in request.resource.data) || isStr(request.resource.data.source, 60)) &&
+        request.resource.data.createdAt == request.time;
+
+      allow read, update, delete: if isAdmin();
+    }
+
     // ---------- "Notify me" requests for closed roles ----------
     match /careerNotifications/{id} {
       allow create: if
