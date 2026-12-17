@@ -33,17 +33,20 @@ function HeroHeadline() {
 // ─── Hero Section with Edge-Spaced Banner & Customer Success Cards ───
 // Hero intro timing (ms, counted from when the name has fully risen): short hold, slide down, headline in
 const NAME_HOLD = 300;
+const NAME_HOLD_MOBILE = 1500; // phones (and reduced-motion devices): longer, so the name can be read
 const HEADLINE_DELAY = 550;
 
 function Hero() {
   const [stage, setStage] = useState(0); // 0 name showing, 1 name dropping, 2 headline in
   const [nameRisen, setNameRisen] = useState(false);
   useEffect(() => {
-    // reduced motion: go straight to the headline
+    if (!nameRisen) return;
+    // Desktop keeps the quick hold; phones (and "reduce motion" devices) hold the name longer
+    const mobile = window.matchMedia?.('(max-width: 639px)').matches;
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (!nameRisen && !reduce) return;
-    const t1 = setTimeout(() => setStage(1), reduce ? 0 : NAME_HOLD);
-    const t2 = setTimeout(() => setStage(2), reduce ? 0 : NAME_HOLD + HEADLINE_DELAY);
+    const hold = mobile || reduce ? NAME_HOLD_MOBILE : NAME_HOLD;
+    const t1 = setTimeout(() => setStage(1), hold);
+    const t2 = setTimeout(() => setStage(2), hold + HEADLINE_DELAY);
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, [nameRisen]);
   return (
