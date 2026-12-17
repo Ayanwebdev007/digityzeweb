@@ -229,7 +229,7 @@
 }
 
 /* Footer wordmark: brand gradient flowing continuously through the text */
-@keyframes wordmark-flow {
-  from { background-position: 0% 0; }
-  to { background-position: 200% 0; }
+@keyframes wordmark-flow-px {
+  from { background-position-x: var(--wm-x0); }
+  to { background-position-x: calc(var(--wm-x0) - var(--wm-tile)); }
 }
