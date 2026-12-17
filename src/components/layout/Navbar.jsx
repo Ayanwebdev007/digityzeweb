@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 
 const navLinks = [
@@ -13,20 +13,105 @@ const navLinks = [
   { path: '/contact', label: 'Contact' },
 ];
 
+// Desktop: grouped navigation (Home lives on the logo)
+const navGroups = [
+  {
+    label: 'Services',
+    items: [
+      { path: '/services', label: 'All Services' },
+      { path: '/platforms', label: 'Platforms' },
+    ],
+  },
+  { path: '/industries', label: 'Industries' },
+  { path: '/case-studies', label: 'Case Studies' },
+  { path: '/insights', label: 'Insights' },
+  { path: '/about', label: 'Why Us' },
+  { path: '/careers', label: 'Careers' },
+  { path: '/contact', label: 'Contact' },
+];
+
+const linkBase = 'px-3 py-2 text-[15px] font-medium rounded-lg transition-all duration-300';
+const linkIdle = 'text-brand-primary hover:text-brand-accent hover:bg-slate-50';
+const linkActive = 'text-brand-primary bg-blue-50/80 font-semibold';
+
+function NavDropdown({ group, isOpen, onOpen, onClose, onToggle }) {
+  const location = useLocation();
+  const groupActive = group.items.some((item) => location.pathname.startsWith(item.path));
+
+  return (
+    <div className="relative" onMouseEnter={onOpen} onMouseLeave={onClose}>
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={isOpen}
+        aria-haspopup="true"
+        className={`${linkBase} inline-flex items-center gap-1 ${groupActive ? linkActive : linkIdle}`}
+      >
+        {group.label}
+        <svg
+          className={`w-4 h-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          strokeWidth={2}
+        >
+          <path strokeLinecap="round" strokeLinejoin="round" d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+
+      {/* pt-2 keeps the hover area continuous between button and panel */}
+      <div
+        className={`absolute left-0 top-full pt-2 transition-all duration-200 ${
+          isOpen ? 'opacity-100 visible translate-y-0' : 'opacity-0 invisible -translate-y-1'
+        }`}
+      >
+        <div className="min-w-[200px] rounded-xl bg-white border border-slate-100 shadow-lg shadow-slate-900/5 p-1.5">
+          {group.items.map((item) => (
+            <NavLink
+              key={item.path}
+              to={item.path}
+              onClick={onClose}
+              className={({ isActive }) =>
+                `block px-3.5 py-2.5 rounded-lg text-[15px] transition-colors ${
+                  isActive ? 'bg-blue-50/80 text-brand-primary font-semibold' : 'text-brand-primary hover:bg-slate-50 hover:text-brand-accent'
+                }`
+              }
+            >
+              {item.label}
+            </NavLink>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Navbar() {
-  const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const location = useLocation();
 
+  const [openMenu, setOpenMenu] = useState(null);
+  const desktopNavRef = useRef(null);
+
+  // Close dropdowns on outside click or Escape
   useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 20);
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    if (!openMenu) return;
+    const onPointer = (e) => {
+      if (desktopNavRef.current && !desktopNavRef.current.contains(e.target)) setOpenMenu(null);
+    };
+    const onKey = (e) => e.key === 'Escape' && setOpenMenu(null);
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [openMenu]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsMobileOpen(false);
+    setOpenMenu(null);
     window.scrollTo(0, 0);
   }, [location]);
 
@@ -39,7 +124,7 @@ export default function Navbar() {
     <>
       <header
         id="main-header"
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 bg-white/95 backdrop-blur-xl border-b border-slate-100 shadow-sm shadow-blue-900/5 ${isMobileOpen ? 'bg-white' : ''}`}
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 bg-white/95 backdrop-blur-xl ${isMobileOpen ? 'bg-white' : ''}`}
       >
         <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-14 sm:h-16 lg:h-18">
@@ -55,27 +140,32 @@ export default function Navbar() {
             </Link>
 
             {/* Desktop Navigation */}
-            <div className="hidden xl:flex items-center gap-1">
-              {navLinks.map((link) => (
-                <NavLink
-                  key={link.path}
-                  to={link.path}
-                  id={`nav-${link.label.toLowerCase().replace(/\s+/g, '-')}`}
-                  className={({ isActive }) =>
-                    `px-3 py-2 text-sm font-medium rounded-lg transition-all duration-300 ${
-                      isActive
-                        ? 'text-brand-primary bg-blue-50/80 font-semibold'
-                        : 'text-slate-600 hover:text-brand-primary hover:bg-slate-50'
-                    }`
-                  }
-                >
-                  {link.label}
-                </NavLink>
-              ))}
+            <div ref={desktopNavRef} className="hidden lg:flex items-center gap-1">
+              {navGroups.map((group) =>
+                group.items ? (
+                  <NavDropdown
+                    key={group.label}
+                    group={group}
+                    isOpen={openMenu === group.label}
+                    onOpen={() => setOpenMenu(group.label)}
+                    onClose={() => setOpenMenu(null)}
+                    onToggle={() => setOpenMenu(group.label)}
+                  />
+                ) : (
+                  <NavLink
+                    key={group.path}
+                    to={group.path}
+                    id={`nav-${group.label.toLowerCase().replace(/\s+/g, '-')}`}
+                    className={({ isActive }) => `${linkBase} ${isActive ? linkActive : linkIdle}`}
+                  >
+                    {group.label}
+                  </NavLink>
+                )
+              )}
             </div>
 
             {/* CTA Button */}
-            <div className="hidden xl:flex items-center">
+            <div className="hidden lg:flex items-center">
               <Link
                 to="/contact"
                 id="nav-cta"
@@ -89,7 +179,7 @@ export default function Navbar() {
             {/* Mobile Menu Button */}
             <button
               onClick={() => setIsMobileOpen(!isMobileOpen)}
-              className="xl:hidden relative z-50 w-10 h-10 flex flex-col items-center justify-center gap-1.5"
+              className="lg:hidden relative z-50 w-10 h-10 flex flex-col items-center justify-center gap-1.5"
               id="mobile-menu-toggle"
               aria-label="Toggle menu"
             >
@@ -115,7 +205,7 @@ export default function Navbar() {
 
       {/* Mobile Menu Overlay - Moved OUTSIDE header to escape backdrop-blur stacking context */}
       <div
-        className={`xl:hidden fixed inset-0 z-40 bg-white transition-all duration-500 ${
+        className={`lg:hidden fixed inset-0 z-40 bg-white transition-all duration-500 ${
           isMobileOpen ? 'opacity-100 visible' : 'opacity-0 invisible'
         }`}
       >
@@ -127,7 +217,7 @@ export default function Navbar() {
               onClick={() => setIsMobileOpen(false)}
               className={({ isActive }) =>
                 `text-2xl font-medium py-2.5 transition-all duration-300 ${
-                  isActive ? 'text-brand-primary font-semibold' : 'text-slate-600 hover:text-brand-primary'
+                  isActive ? 'text-brand-primary font-semibold' : 'text-brand-primary hover:text-brand-accent'
                 }`
               }
               style={{

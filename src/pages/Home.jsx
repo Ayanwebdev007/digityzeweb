@@ -2,142 +2,95 @@ import SEO from '../components/common/SEO';
 import OptimizedImage from '../components/common/OptimizedImage';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import GiantWordmark from '../components/common/GiantWordmark';
 import ScrollReveal from '../components/common/ScrollReveal';
-import SectionHeader from '../components/common/SectionHeader';
-import Icon from '../components/common/Icon';
-import { caseStudies } from '../data/content';
+
+// Hero background photo
+const PHOTOS = {
+  hero: '/images/hero_team.webp',
+};
+
+
+
+
 
 /* ============================================
    REDESIGNED PREMIUM HOME PAGE
    ============================================ */
 
-// ─── Hero Section with Edge-Spaced Banner & Customer Success Cards ───
-function Hero() {
-  const [currentSlide, setCurrentSlide] = useState(0);
-
-  const slides = [
-    {
-      image: '/images/team_collaboration.png',
-      badge: 'SaaS Platforms',
-      title: 'Launch and Scale Your Custom Platform',
-      desc: 'We build secure, cloud-hosted subscription platforms for teams worldwide.',
-      actionText: 'Build Your SaaS',
-      link: '/services'
-    },
-    {
-      image: '/images/marketing_leads.png',
-      badge: 'Digital Marketing & Leads',
-      title: 'Get Active Business Leads Automatically',
-      desc: 'Indian business owners getting new client inquiries daily via targeted social ads.',
-      actionText: 'Get Leads Now',
-      link: '/contact'
-    },
-    {
-      image: '/images/happy_client.png',
-      badge: 'Custom Billing Portals',
-      title: 'Save 15+ Hours of Paperwork Weekly',
-      desc: 'Eliminate manual billing mistakes with simple, mobile-friendly order trackers.',
-      actionText: 'Explore Software',
-      link: '/services'
-    }
-  ];
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % slides.length);
-    }, 5000);
-    return () => clearInterval(timer);
-  }, [slides.length]);
-
+// ─── Hero headline ───
+function HeroHeadline() {
   return (
-    <section id="hero" className="relative bg-white pt-14 sm:pt-16 lg:pt-18 pb-8">
-      {/* Edge-Spaced Rounded Visual Banner Slider */}
-      <div className="mx-4 sm:mx-8 lg:mx-12 mt-2 mb-2 rounded-[32px] overflow-hidden relative h-[450px] sm:h-[500px] lg:h-[550px] bg-slate-900">
-        
-        {slides.map((slide, idx) => (
+    <h1
+      className="text-[22px] leading-[1.2] sm:text-4xl lg:text-5xl font-normal sm:leading-none sm:whitespace-nowrap tracking-[0.01em] text-white"
+      style={{ WebkitTextStroke: '0.6px currentColor', textShadow: '0 2px 18px rgba(2, 6, 23, 0.55)' }}
+    >
+      Software that powers businesses <span className="font-mono font-normal tracking-normal">worldwide</span>
+    </h1>
+  );
+}
+
+// ─── Hero Section with Edge-Spaced Banner & Customer Success Cards ───
+// Hero intro timing (ms, counted from when the name has fully risen): short hold, slide down, headline in
+const NAME_HOLD = 300;
+const HEADLINE_DELAY = 550;
+
+function Hero() {
+  const [stage, setStage] = useState(0); // 0 name showing, 1 name dropping, 2 headline in
+  const [nameRisen, setNameRisen] = useState(false);
+  useEffect(() => {
+    // reduced motion: go straight to the headline
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (!nameRisen && !reduce) return;
+    const t1 = setTimeout(() => setStage(1), reduce ? 0 : NAME_HOLD);
+    const t2 = setTimeout(() => setStage(2), reduce ? 0 : NAME_HOLD + HEADLINE_DELAY);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  }, [nameRisen]);
+  return (
+    <section id="hero" className="relative bg-white pt-14 sm:pt-16 lg:pt-18 pb-4">
+      {/* Edge-spaced rounded banner */}
+      <div className="mx-4 sm:mx-8 lg:mx-12 mt-2 mb-2 rounded-2xl sm:rounded-[32px] overflow-hidden relative h-[470px] sm:h-[525px] lg:h-[580px] bg-slate-900">
+        <OptimizedImage
+          src={PHOTOS.hero}
+          alt=""
+          className="absolute inset-0 w-full h-full object-cover object-[center_85%] scale-[1.05] origin-bottom"
+          width={2048}
+          height={768}
+          loading="eager"
+          fetchPriority="high"
+          sizes="100vw"
+        />
+        {/* Gradient for text legibility */}
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/60 via-30% to-transparent to-70%" />
+
+        {/* Intro: giant name on the bottom of the photo, then it slides down and the headline takes its place */}
+        <div className="absolute inset-0 z-20 pointer-events-none">
+          {/* giant name, edge to edge, tails included */}
           <div
-            key={idx}
-            className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-              idx === currentSlide ? 'opacity-100 z-10' : 'opacity-0 z-0'
-            }`}
+            aria-hidden={stage >= 1}
+            className="absolute inset-x-0 bottom-0 px-5 sm:px-8 pb-6 sm:pb-4 transition-all duration-[600ms] ease-[cubic-bezier(0.6,0,0.3,1)]"
+            style={{ transform: stage >= 1 ? 'translateY(110%)' : 'translateY(0)', opacity: stage >= 1 ? 0 : 1 }}
           >
-            {/* Background Image of Happy Customers */}
-            <OptimizedImage
-              src={slide.image}
-              alt={slide.title}
-              className="w-full h-full object-cover object-center"
-              width={1024}
-              height={576}
-              loading={idx === 0 ? 'eager' : 'lazy'}
-              fetchPriority={idx === 0 ? 'high' : undefined}
-              sizes="100vw"
-            />
-            {/* Rich gradient overlay for high text legibility */}
-            <div className="absolute inset-0 bg-gradient-to-r from-slate-900/90 via-slate-900/50 to-transparent max-sm:bg-gradient-to-t max-sm:from-slate-900/95 max-sm:via-slate-900/60 max-sm:to-transparent" />
-            
-            {/* Content Box Overlaid */}
-            <div className="absolute inset-0 flex flex-col justify-end p-5 pb-14 sm:p-12 sm:pb-12 lg:p-20 text-left max-w-2xl z-20">
-              <ScrollReveal>
-                <span className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 py-1 sm:px-3 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold sm:font-semibold tracking-wider uppercase bg-blue-500/80 text-white border border-white/10 w-max mb-3 sm:mb-4 backdrop-blur-sm">
-                  <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-                  {slide.badge}
-                </span>
-              </ScrollReveal>
-
-              <ScrollReveal delay={100}>
-                <h1 className="text-[22px] leading-[1.2] sm:text-4xl lg:text-5xl font-bold sm:leading-[1.15] tracking-tight text-white mb-2 sm:mb-4">
-                  {slide.title}
-                </h1>
-              </ScrollReveal>
-
-              <ScrollReveal delay={200}>
-                <p className="text-xs sm:text-base text-slate-200 mb-5 sm:mb-8 max-w-xl font-medium leading-snug sm:leading-relaxed line-clamp-3 sm:line-clamp-none">
-                  {slide.desc}
-                </p>
-              </ScrollReveal>
-
-              <ScrollReveal delay={300}>
-                <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-start sm:items-center">
-                  <Link
-                    to={slide.link}
-                    className="inline-flex items-center justify-center px-4 py-2 sm:px-6 sm:py-3.5 bg-brand-accent text-white font-bold sm:font-semibold text-xs sm:text-base rounded-lg sm:rounded-xl
-                      hover:bg-brand-accent-dark transition-all duration-300
-                      hover:-translate-y-0.5 active:translate-y-0 group w-auto"
-                  >
-                    {slide.actionText}
-                    <svg className="w-3 h-3 sm:w-4 sm:h-4 ml-1.5 sm:ml-2 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                    </svg>
-                  </Link>
-                </div>
-              </ScrollReveal>
+            <GiantWordmark tone="light" fitTails onRisen={() => setNameRisen(true)} />
+          </div>
+          {/* headline comes in and stays */}
+          <div className="absolute inset-0 flex flex-col items-center justify-end text-center px-6 pb-10 sm:px-12 sm:pb-12 lg:pb-14">
+            <div
+              className="transition-all duration-[700ms] ease-[cubic-bezier(0.2,0.9,0.2,1)]"
+              style={{ transform: stage >= 2 ? 'translateY(0)' : 'translateY(24px)', opacity: stage >= 2 ? 1 : 0 }}
+            >
+              <HeroHeadline />
             </div>
           </div>
-        ))}
-        
-        {/* Slide Indicator Dots */}
-        <div className="absolute bottom-6 right-6 sm:bottom-10 sm:right-10 z-20 flex gap-2">
-          {slides.map((_, idx) => (
-            <button
-              key={idx}
-              onClick={() => setCurrentSlide(idx)}
-              className={`rounded-full transition-all duration-300 flex items-center justify-center ${
-                idx === currentSlide ? 'w-8 h-8 bg-white/20' : 'w-8 h-8 bg-transparent hover:bg-white/10'
-              }`}
-              aria-label={`Go to slide ${idx + 1}`}
-            >
-              <span className={`block rounded-full transition-all duration-300 ${idx === currentSlide ? 'w-3 h-3 bg-white' : 'w-2.5 h-2.5 bg-white/40'}`} />
-            </button>
-          ))}
         </div>
       </div>
 
       {/* Customer Success Gallery directly under the banner */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 sm:mt-14 mb-16 relative">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 sm:mt-8 mb-10 relative">
         <ScrollReveal delay={100}>
           
           {/* Official Registrations / Logos Section */}
-          <div className="flex flex-row items-center justify-center gap-4 sm:gap-16 mb-10 pb-4 sm:mb-14 px-2">
+          <div className="flex flex-row items-center justify-center gap-4 sm:gap-16 mb-8 pb-2 sm:mb-10 px-2">
             <div className="flex flex-col items-center group flex-1 sm:flex-initial">
               <img src="/images/dpiit-logo.png" alt="Startup India DPIIT Recognized" className="h-10 sm:h-14 object-contain opacity-90 group-hover:opacity-100 transition-all duration-500 hover:scale-105 mb-2" />
               <span className="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-widest text-center">Recognized By</span>
@@ -151,17 +104,10 @@ function Hero() {
             </div>
           </div>
 
-          <div className="text-center mb-16">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase bg-blue-50 text-brand-primary border border-blue-100 mb-4">
-              <span className="w-1.5 h-1.5 rounded-full bg-brand-accent animate-pulse" />
-              Customer Success Gallery
-            </span>
+          <div className="text-center mb-10">
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight leading-none">
               Real Growth. Real Customers.
             </h2>
-            <p className="text-slate-500 text-sm sm:text-base max-w-xl mx-auto mt-4 font-medium">
-              Direct operational impact delivered to happy business owners worldwide.
-            </p>
           </div>
         </ScrollReveal>
 
@@ -185,11 +131,6 @@ function Hero() {
                   height={695}
                   sizes="(max-width: 1024px) 100vw, 660px"
                 />
-                {/* Status Indicator */}
-                <span className="absolute bottom-4 right-4 flex h-3.5 w-3.5 z-20">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500"></span>
-                </span>
               </div>
 
               {/* Right Side: Content */}
@@ -243,11 +184,6 @@ function Hero() {
                   height={1024}
                   sizes="(max-width: 1024px) 100vw, 33vw"
                 />
-                {/* Status Indicator */}
-                <span className="absolute bottom-3 right-3 flex h-3 w-3 z-20">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-3 w-3 bg-cyan-500"></span>
-                </span>
               </div>
 
               {/* Bottom Content */}
@@ -333,11 +269,6 @@ function Hero() {
                   height={695}
                   sizes="(max-width: 1024px) 100vw, 660px"
                 />
-                {/* Status Indicator */}
-                <span className="absolute bottom-3 right-3 flex h-3.5 w-3.5 z-20">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-violet-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-violet-500"></span>
-                </span>
               </div>
             </div>
           </ScrollReveal>
@@ -351,7 +282,7 @@ function Hero() {
 // ─── CallEasy Section (Premium App Showcase) ───
 function DigityzeCalling() {
   return (
-    <section id="calleasy-crm" className="py-12 sm:py-16 bg-gradient-to-r from-[#001a33] via-[#003d7a] to-[#001a33] bg-[length:200%_200%] animate-[gradient-shift_8s_ease_infinite] relative overflow-hidden">
+    <section id="calleasy-crm" className="py-10 sm:py-12 bg-gradient-to-r from-[#001a33] via-[#003d7a] to-[#001a33] bg-[length:200%_200%] animate-[gradient-shift_8s_ease_infinite] relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* The Premium Showcase Box */}
@@ -565,14 +496,10 @@ function GlobalReach() {
   ];
 
   return (
-    <section id="global-reach" className="py-16 bg-white overflow-hidden">
+    <section id="global-reach" className="bg-white pt-16 sm:pt-20 pb-6 overflow-hidden">
       {/* Headings */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center mb-2">
         <ScrollReveal>
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase bg-blue-50 text-brand-primary border border-blue-100 mb-4">
-            <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
-            Global Reach & Scalability
-          </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight leading-none">
             Global Scale, Local Precision
           </h2>
@@ -580,13 +507,14 @@ function GlobalReach() {
       </div>
 
       {/* Centered Map (Spans wider) */}
-      <div className="max-w-[90rem] mx-auto px-4 sm:px-8 lg:px-12 -mt-8 md:-mt-16">
+      <div className="max-w-[90rem] mx-auto px-4 sm:px-8 lg:px-12 mt-4 sm:mt-6">
         <ScrollReveal>
-          <div className="relative flex items-center justify-center overflow-visible">
+          {/* The map file is square with empty space above and below: crop to the map itself */}
+          <div className="relative w-full max-w-5xl mx-auto aspect-[1024/520] overflow-hidden">
             <OptimizedImage
               src="/images/world_map_highlighted.png"
               alt="World map highlighting India, United States, United Arab Emirates, United Kingdom, and Singapore"
-              className="w-full h-auto max-h-[850px] object-contain select-none hover:scale-[1.02] transition-transform duration-700 ease-out"
+              className="absolute inset-0 w-full h-full object-cover object-center select-none mix-blend-multiply hover:scale-[1.02] transition-transform duration-700 ease-out"
               width={1024}
               height={1024}
               draggable={false}
@@ -597,27 +525,27 @@ function GlobalReach() {
       </div>
 
       {/* Countries list */}
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 md:-mt-24">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-2 sm:mt-4">
         <div className="max-w-5xl mx-auto">
           <ScrollReveal delay={100}>
-            <div 
-              className="flex flex-row flex-nowrap md:justify-center gap-4 overflow-x-auto pb-4 scrollbar-none"
-              style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-            >
-              {countries.map((country, idx) => (
+            {/* Endless horizontal loop: the list is rendered twice and slides by half its width */}
+            <div className="overflow-hidden pt-2 pb-4 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+              <div className="flex w-max animate-marquee [animation-duration:30s] hover:[animation-play-state:paused]">
+              {[...countries, ...countries].map((country, idx) => (
+                <div key={idx} className="pr-4 flex-shrink-0" aria-hidden={idx >= countries.length || undefined}>
                 <div
-                  key={idx}
-                  className="bg-white rounded-2xl border border-slate-100 px-6 py-4 flex items-center gap-4 hover:-translate-y-1 hover:border-blue-200 transition-all duration-300 group flex-shrink-0"
+                  className="bg-white rounded-2xl border border-slate-100 px-6 py-4 flex items-center gap-4 hover:-translate-y-1 hover:border-blue-200 transition-all duration-300 group"
                 >
                   <div className="w-14 h-9.5 flex items-center justify-center rounded overflow-hidden bg-slate-50 border border-slate-100 group-hover:scale-105 transition-transform duration-300 flex-shrink-0">
                     {country.flag}
                   </div>
                   <div className="text-left">
                     <h3 className="text-slate-800 font-extrabold text-sm leading-none">{country.name}</h3>
-                    <p className="text-slate-400 text-[10px] font-bold tracking-wider uppercase mt-1">{country.hub}</p>
                   </div>
                 </div>
+                </div>
               ))}
+              </div>
             </div>
           </ScrollReveal>
         </div>
@@ -640,7 +568,7 @@ function MainServices() {
     },
     {
       num: '02',
-      title: 'BRANDING',
+      title: 'BRAND BUILDING',
       image: '/images/executive_leader.png',
       badge: 'Brand Authority',
       span: 'lg:col-span-5 md:col-span-1',
@@ -660,6 +588,7 @@ function MainServices() {
       num: '04',
       title: 'SOFTWARE DEVELOPMENT',
       image: '/images/customer_software.png',
+      position: 'object-[center_45%]',
       badge: 'Custom Engineering',
       span: 'lg:col-span-7 md:col-span-2',
       height: 'h-[440px]',
@@ -678,19 +607,15 @@ function MainServices() {
   ];
 
   return (
-    <section id="main-services" className="py-24 bg-white relative overflow-hidden">
+    <section id="main-services" className="bg-white py-12 relative overflow-hidden">
       {/* Background decorations */}
       <div className="absolute top-1/4 left-0 w-[500px] h-[500px] bg-blue-50/20 rounded-full blur-[120px] -z-10" />
       <div className="absolute bottom-1/4 right-0 w-[500px] h-[500px] bg-brand-accent/5 rounded-full blur-[120px] -z-10" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Headings */}
-        <div className="mb-16 text-center max-w-3xl mx-auto">
+        <div className="mb-10 text-center max-w-3xl mx-auto">
           <ScrollReveal>
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase bg-blue-50 text-brand-primary border border-blue-100 mb-4">
-              <span className="w-1.5 h-1.5 rounded-full bg-brand-accent animate-pulse" />
-              OUR CAPABILITIES
-            </span>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight leading-none">
               Consultation <span className="gradient-text-brand">Streams</span>
             </h2>
@@ -707,48 +632,27 @@ function MainServices() {
                 <OptimizedImage
                   src={item.image}
                   alt={item.title}
-                  className={`absolute inset-0 w-full h-full object-cover ${item.position || 'object-center'} transition-all duration-700 ease-out group-hover:scale-[1.025] brightness-[0.7] group-hover:brightness-[0.8]`}
+                  className={`absolute inset-0 w-full h-full object-cover ${item.position || 'object-top'} transition-all duration-700 ease-out group-hover:scale-[1.025] brightness-[0.9]`}
                   width={1024}
                   height={1024}
                   sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 60vw"
                 />
                 
                 {/* Rich Gradient Overlay for high text contrast */}
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/60 via-35% to-transparent to-65%" />
                 
-                {/* Top Badge: Number and badge label */}
-                <div className="absolute top-5 left-5 right-5 sm:top-8 sm:left-8 sm:right-8 flex items-center justify-between z-20">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-full text-[9px] sm:text-[10px] font-extrabold uppercase bg-white/95 text-brand-primary border border-slate-100">
-                    <span className="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-brand-accent animate-pulse" />
-                    {item.badge}
-                  </span>
-                  <span className="font-mono text-[10px] sm:text-xs font-bold text-white/50 tracking-wider">
-                    {item.num}
-                  </span>
-                </div>
 
                 {/* Bottom content with Title, Bullet Tags & Button */}
-                <div className="absolute inset-x-0 bottom-0 p-5 sm:p-8 md:p-10 flex flex-col justify-end text-left z-10">
-                  <h3 className="text-[20px] sm:text-3xl font-black text-white leading-[1.1] sm:leading-none tracking-tight mb-3 sm:mb-5">
+                <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7 flex flex-col justify-end text-left z-10">
+                  <h3 className="text-[20px] sm:text-2xl lg:text-[28px] font-black text-white leading-[1.1] tracking-tight mb-4">
                     {item.title}
                   </h3>
                   
-                  {/* Bullet Tags (No paragraphs) */}
-                  <div className="flex flex-wrap gap-1.5 sm:gap-2 mb-4 sm:mb-5">
-                    {item.tags.map((tag, tagIdx) => (
-                      <span
-                        key={tagIdx}
-                        className="inline-flex items-center px-2.5 py-1 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-bold bg-white/10 text-white backdrop-blur-md border border-white/10 hover:bg-white/20 transition-colors"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
 
                   {/* Case Studies Button */}
                   <Link
                     to="/case-studies"
-                    className="inline-flex items-center justify-center px-4 py-2 sm:px-5 sm:py-2.5 rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-extrabold uppercase tracking-wider bg-white/95 text-brand-primary border border-white/20 hover:bg-brand-accent hover:text-white hover:border-brand-accent transition-all duration-300 w-fit group/btn"
+                    className="inline-flex items-center px-4 py-2 sm:px-5 sm:py-2.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-bold uppercase tracking-wider bg-brand-primary text-white hover:bg-brand-accent transition-colors duration-300 w-fit group/btn"
                   >
                     Case Studies
                     <svg className="w-3 h-3 sm:w-3.5 sm:h-3.5 ml-1.5 sm:ml-2 transition-transform duration-300 group-hover/btn:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -763,6 +667,35 @@ function MainServices() {
       </div>
     </section>
   );
+}
+
+// Rolls a value like "14+", "+85%" or "-30%" from the previous slide's number to this one
+const numberIn = (v) => {
+  const m = String(v).match(/\d+/);
+  return m ? parseInt(m[0], 10) : 0;
+};
+function CountUp({ value, from, run, duration = 1200 }) {
+  const match = String(value).match(/^([^\d]*)(\d+)(.*)$/);
+  const target = match ? parseInt(match[2], 10) : 0;
+  const start0 = numberIn(from);
+  const hasNumber = Boolean(match);
+  const [n, setN] = useState(target);
+
+  useEffect(() => {
+    if (!hasNumber || !run) return;
+    let raf;
+    const start = performance.now();
+    const tick = (now) => {
+      const t = Math.min((now - start) / duration, 1);
+      setN(Math.round(start0 + (target - start0) * (1 - Math.pow(1 - t, 3))));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [run, target, start0, duration, hasNumber]);
+
+  if (!match) return value;
+  return `${match[1]}${n}${match[3]}`;
 }
 
 // ─── How Industries Benefit (Sectors Served) ───
@@ -874,39 +807,22 @@ function IndustriesBenefit() {
     }
   ];
 
-  const [currentIndex, setCurrentIndex] = useState(8);
-  const [isTransitioning, setIsTransitioning] = useState(true);
+  const total = sectorsServed.length;
+  const [slide, setSlide] = useState({ active: 0, prev: 0 });
+  const { active, prev } = slide;
+  const setActive = (next) =>
+    setSlide(s => ({ prev: s.active, active: typeof next === 'function' ? next(s.active) : next }));
   const [touchStart, setTouchStart] = useState(null);
   const [touchEnd, setTouchEnd] = useState(null);
 
-  const handlePrev = () => {
-    if (!isTransitioning) return;
-    setCurrentIndex(prev => prev - 1);
-  };
+  const handlePrev = () => setActive(i => (i - 1 + total) % total);
+  const handleNext = () => setActive(i => (i + 1) % total);
 
-  const handleNext = () => {
-    if (!isTransitioning) return;
-    setCurrentIndex(prev => prev + 1);
-  };
-
-  const handleTransitionEnd = () => {
-    if (currentIndex >= 16) {
-      setIsTransitioning(false);
-      setCurrentIndex(currentIndex - 8);
-    } else if (currentIndex < 8) {
-      setIsTransitioning(false);
-      setCurrentIndex(currentIndex + 8);
-    }
-  };
-
+  // Auto-advance in an endless loop; the timer restarts after any manual change
   useEffect(() => {
-    if (!isTransitioning) {
-      const raf = requestAnimationFrame(() => {
-        setIsTransitioning(true);
-      });
-      return () => cancelAnimationFrame(raf);
-    }
-  }, [isTransitioning]);
+    const t = setTimeout(() => setActive(i => (i + 1) % total), 3500);
+    return () => clearTimeout(t);
+  }, [active, total]);
 
   const handleTouchStart = (e) => setTouchStart(e.targetTouches[0].clientX);
   const handleTouchMove = (e) => setTouchEnd(e.targetTouches[0].clientX);
@@ -919,203 +835,146 @@ function IndustriesBenefit() {
     setTouchEnd(null);
   };
 
-  const extendedSectors = [...sectorsServed, ...sectorsServed, ...sectorsServed];
-  const realIndex = currentIndex % 8;
-
   return (
-    <section id="sectors-served" className="pt-24 pb-12 bg-slate-50/50 border-y border-slate-100 overflow-hidden">
+    <section id="sectors-served" className="pt-14 pb-12 overflow-hidden bg-[radial-gradient(900px_520px_at_85%_0%,rgba(0,116,237,0.28),transparent_70%),linear-gradient(180deg,#003366_0%,#001a33_100%)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Headings */}
-        <div className="text-center mb-16">
+        <div className="text-center mb-10">
           <ScrollReveal>
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase bg-blue-50 text-brand-primary border border-blue-100 mb-4">
-              <span className="w-1.5 h-1.5 rounded-full bg-brand-accent animate-pulse" />
-              Sectors Served
-            </span>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight leading-none">
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-none text-white">
               Industry Domains We Serve
             </h2>
           </ScrollReveal>
         </div>
 
         {/* Extraordinary Carousel Container */}
-        <div className="relative px-0 sm:px-14 lg:px-20 select-none max-w-6xl mx-auto">
+        <div className="relative select-none">
           
+
+          {/* Slider Viewport */}
+          <div 
+            className="overflow-hidden w-full rounded-[36px]"
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+          >
+            <div className="flex flex-col lg:flex-row items-stretch select-none">
+
+              {/* Sector photos: cross-fade */}
+              <div className="w-full lg:w-1/2 flex-shrink-0 h-56 sm:h-80 lg:h-auto lg:min-h-[480px] overflow-hidden relative">
+                {sectorsServed.map((sector, idx) => (
+                  <OptimizedImage 
+                    key={idx}
+                    src={sector.image} 
+                    alt={idx === active ? sector.title : ''} 
+                    aria-hidden={idx !== active}
+                    className={`absolute inset-0 w-full h-full object-cover ${idx === active ? 'opacity-100 scale-100' : 'opacity-0 scale-105'}`}
+                    style={{
+                      transitionProperty: 'opacity, transform',
+                      transitionTimingFunction: 'ease-out',
+                      // fade 1s; slow 4s zoom-out while shown, reset only after it has faded away
+                      transitionDuration: idx === active ? '1000ms, 4000ms' : '1000ms, 0ms',
+                      transitionDelay: idx === active ? '0ms, 0ms' : '0ms, 1000ms',
+                    }}
+                    width={1024}
+                    height={570}
+                    draggable={false}
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                  />
+                ))}
+              </div>
+
+              {/* Sector details */}
+              <div className="w-full lg:w-1/2 flex flex-col justify-center p-6 sm:p-8 lg:p-12 bg-white">
+                {/* Title: cross-fade */}
+                <div className="grid mb-6 sm:mb-10">
+                  {sectorsServed.map((sector, idx) => (
+                    <h3
+                      key={idx}
+                      aria-hidden={idx !== active}
+                      className={`[grid-area:1/1] text-[22px] sm:text-3xl lg:text-4xl font-semibold text-brand-primary tracking-tight leading-tight transition-opacity duration-700 ease-in-out ${idx === active ? 'opacity-100' : 'opacity-0'}`}
+                    >
+                      {sector.title}
+                    </h3>
+                  ))}
+                </div>
+
+                {/* Numbers: stay in place and roll to the new values (no fade) */}
+                <div className="grid grid-cols-2 gap-x-6 sm:gap-x-10 gap-y-6 sm:gap-y-9">
+                  {[
+                    ['Marketing', 'campaigns', 'M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z'],
+                    ['Websites', 'websites', 'M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9'],
+                    ['Apps', 'apps', 'M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z'],
+                    ['CRMs', 'crms', 'M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4'],
+                  ].map(([label, key, icon]) => (
+                    <div key={label} className="flex items-center gap-3 sm:gap-4">
+                      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-brand-accent/10 text-brand-accent flex items-center justify-center flex-shrink-0">
+                        <svg className="w-5 h-5 sm:w-6 sm:h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d={icon} />
+                        </svg>
+                      </div>
+                      <div>
+                        <p className="text-2xl sm:text-4xl font-medium text-brand-primary tracking-tight leading-none tabular-nums"><CountUp value={sectorsServed[active].metrics[key]} from={sectorsServed[prev].metrics[key]} run /></p>
+                        <p className="mt-1.5 text-xs sm:text-sm text-slate-500">{label}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Growth */}
+                <div className="mt-7 sm:mt-10 pt-5 sm:pt-6 border-t border-slate-100 flex items-center justify-between">
+                  <span className="text-xs sm:text-sm text-slate-500">Verified Growth</span>
+                  <span className="inline-flex items-center gap-1.5 text-lg sm:text-2xl font-medium text-brand-accent tracking-tight">
+                    <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                    </svg>
+                    <span className="tabular-nums"><CountUp value={sectorsServed[active].metrics.growth} from={sectorsServed[prev].metrics.growth} run /></span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          
+          {/* Page Indicators */}
+          <div className="flex items-center justify-center gap-4 mt-8">
           {/* Left Arrow Button */}
           <button
             onClick={handlePrev}
             aria-label="Previous Industry"
-            className="hidden sm:flex absolute left-0 sm:left-2 lg:left-4 top-1/2 -translate-y-1/2 z-20 w-12 h-12 bg-white border border-slate-200 hover:border-brand-primary text-slate-700 hover:text-brand-primary rounded-full items-center justify-center transition-all duration-300 cursor-pointer shadow-none"
+            className="flex flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 bg-white border border-slate-200 hover:border-brand-primary text-slate-700 hover:text-brand-primary rounded-full items-center justify-center transition-all duration-300 cursor-pointer shadow-none"
           >
             <svg className="w-5 h-5 stroke-[2.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
           </button>
-
-          {/* Slider Viewport */}
-          <div 
-            className="overflow-hidden w-full rounded-[36px] cursor-grab active:cursor-grabbing border border-navy-100/60 bg-white"
-            onTouchStart={handleTouchStart}
-            onTouchMove={handleTouchMove}
-            onTouchEnd={handleTouchEnd}
-          >
-            <div
-              className="flex w-full select-none h-full"
-              style={{
-                transform: `translate3d(-${currentIndex * (100 / 24)}%, 0, 0)`,
-                transition: isTransitioning ? 'transform 600ms cubic-bezier(0.25, 1, 0.5, 1)' : 'none',
-                width: `2400%`
-              }}
-              onTransitionEnd={handleTransitionEnd}
-            >
-              {extendedSectors.map((sector, idx) => (
-                <div
-                  key={idx}
-                  className="flex-shrink-0 box-border p-5 sm:p-8 lg:p-10"
-                  style={{ width: `${100 / 24}%` }}
-                >
-                  <div className="flex flex-col lg:flex-row gap-5 sm:gap-8 lg:gap-12 items-stretch h-full">
-                    
-                    {/* Sector Cover Image (Mock inset frame) */}
-                    <div className="w-full lg:w-1/2 flex-shrink-0 flex items-center justify-center p-2.5 bg-slate-50 border border-slate-100/80 rounded-[32px]">
-                      <div className="w-full h-44 sm:h-80 lg:h-full rounded-[24px] overflow-hidden relative">
-                        <OptimizedImage 
-                          src={sector.image} 
-                          alt={sector.title} 
-                          className="w-full h-full object-cover brightness-100 hover:scale-[1.02] transition-transform duration-700 ease-out"
-                          width={1024}
-                          height={570}
-                          draggable={false}
-                          sizes="(max-width: 1024px) 100vw, 50vw"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Sector Details */}
-                    <div className="w-full lg:w-1/2 flex flex-col justify-center">
-                      
-                      {/* Meta Header */}
-                      <div className="flex items-center justify-between mb-3 sm:mb-5">
-                        <span className="text-[9px] sm:text-[11px] font-bold text-brand-accent uppercase tracking-widest bg-brand-accent/10 px-3 py-1 sm:px-4 sm:py-1.5 rounded-full border border-brand-accent/15">
-                          {sector.category}
-                        </span>
-                        <span className="text-[10px] sm:text-xs font-mono font-bold text-slate-600">
-                          {String((idx % 8) + 1).padStart(2, '0')} / 08
-                        </span>
-                      </div>
-
-                      {/* Header: Title & Icon */}
-                      <div className="flex items-center gap-3 sm:gap-4 mb-4 sm:mb-8">
-                        <div className="flex items-center justify-center text-brand-primary flex-shrink-0">
-                          <Icon name={sector.icon} className="w-7 h-7 sm:w-10 sm:h-10" strokeWidth={1.5} />
-                        </div>
-                        <h3 className="text-[22px] sm:text-3xl lg:text-4xl font-extrabold text-brand-primary tracking-tight leading-[1.1] sm:leading-tight">{sector.title}</h3>
-                      </div>
-
-                      {/* Metrics 2x2 Grid */}
-                      <div className="grid grid-cols-2 gap-2.5 sm:gap-4 mb-5 sm:mb-8 flex-grow">
-                        {/* Marketing */}
-                        <div className="bg-white border border-slate-100 rounded-[16px] sm:rounded-[20px] p-3 sm:p-5 flex items-center gap-2.5 sm:gap-4 hover:border-brand-primary/30 hover:shadow-md transition-all duration-300">
-                          <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-brand-accent/10 flex items-center justify-center text-brand-accent flex-shrink-0">
-                            <svg className="w-4 h-4 sm:w-6 sm:h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
-                            </svg>
-                          </div>
-                          <div className="flex flex-col">
-                            <span className="text-[10px] sm:text-sm font-bold text-slate-500 mb-0 sm:mb-0.5">Marketing</span>
-                            <span className="text-[18px] sm:text-3xl font-extrabold text-brand-accent tracking-tight leading-none">{sector.metrics.campaigns}</span>
-                          </div>
-                        </div>
-
-                        {/* Websites */}
-                        <div className="bg-white border border-slate-100 rounded-[16px] sm:rounded-[20px] p-3 sm:p-5 flex items-center gap-2.5 sm:gap-4 hover:border-brand-primary/30 hover:shadow-md transition-all duration-300">
-                          <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-brand-accent/10 flex items-center justify-center text-brand-accent flex-shrink-0">
-                            <svg className="w-4 h-4 sm:w-6 sm:h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
-                            </svg>
-                          </div>
-                          <div className="flex flex-col">
-                            <span className="text-[10px] sm:text-sm font-bold text-slate-500 mb-0 sm:mb-0.5">Websites</span>
-                            <span className="text-[18px] sm:text-3xl font-extrabold text-brand-accent tracking-tight leading-none">{sector.metrics.websites}</span>
-                          </div>
-                        </div>
-
-                        {/* Apps */}
-                        <div className="bg-white border border-slate-100 rounded-[16px] sm:rounded-[20px] p-3 sm:p-5 flex items-center gap-2.5 sm:gap-4 hover:border-brand-primary/30 hover:shadow-md transition-all duration-300">
-                          <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-brand-accent/10 flex items-center justify-center text-brand-accent flex-shrink-0">
-                            <svg className="w-4 h-4 sm:w-6 sm:h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                            </svg>
-                          </div>
-                          <div className="flex flex-col">
-                            <span className="text-[10px] sm:text-sm font-bold text-slate-500 mb-0 sm:mb-0.5">Apps</span>
-                            <span className="text-[18px] sm:text-3xl font-extrabold text-brand-accent tracking-tight leading-none">{sector.metrics.apps}</span>
-                          </div>
-                        </div>
-
-                        {/* CRMs */}
-                        <div className="bg-white border border-slate-100 rounded-[16px] sm:rounded-[20px] p-3 sm:p-5 flex items-center gap-2.5 sm:gap-4 hover:border-brand-primary/30 hover:shadow-md transition-all duration-300">
-                          <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-brand-accent/10 flex items-center justify-center text-brand-accent flex-shrink-0">
-                            <svg className="w-4 h-4 sm:w-6 sm:h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
-                            </svg>
-                          </div>
-                          <div className="flex flex-col">
-                            <span className="text-[10px] sm:text-sm font-bold text-slate-500 mb-0 sm:mb-0.5">CRMs</span>
-                            <span className="text-[18px] sm:text-3xl font-extrabold text-brand-accent tracking-tight leading-none">{sector.metrics.crms}</span>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Growth Footer */}
-                      <div className="pt-4 sm:pt-6 border-t border-slate-100 flex items-center justify-between bg-white rounded-b-3xl">
-                        <span className="text-[11px] sm:text-sm font-bold text-slate-600">Verified Growth</span>
-                        <div className="flex items-center gap-1.5 sm:gap-2.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl bg-brand-accent/10 text-brand-accent border border-brand-accent/20 shadow-sm">
-                          <svg className="w-3 h-3 sm:w-4 sm:h-4 text-brand-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                          </svg>
-                          <span className="text-[14px] sm:text-lg font-extrabold tracking-tight">{sector.metrics.growth}</span>
-                        </div>
-                      </div>
-                      
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Right Arrow Button */}
-          <button
-            onClick={handleNext}
-            aria-label="Next Industry"
-            className="hidden sm:flex absolute right-0 sm:right-2 lg:right-4 top-1/2 -translate-y-1/2 z-20 w-12 h-12 bg-white border border-slate-200 hover:border-brand-primary text-slate-700 hover:text-brand-primary rounded-full items-center justify-center transition-all duration-300 cursor-pointer shadow-none"
-          >
-            <svg className="w-5 h-5 stroke-[2.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
-          
-          {/* Page Indicators */}
-          <div className="flex items-center justify-center gap-2.5 mt-8">
+          <div className="flex items-center justify-center gap-1.5 sm:gap-2.5">
             {sectorsServed.map((_, idx) => (
               <button
                 key={idx}
-                onClick={() => {
-                  if (!isTransitioning) return;
-                  setCurrentIndex(8 + idx);
-                }}
+                onClick={() => setActive(idx)}
                 className={`transition-all duration-300 rounded-full flex items-center justify-center w-8 h-8 ${
-                  realIndex === idx 
+                  active === idx 
                     ? 'bg-brand-primary/10' 
                     : 'bg-transparent hover:bg-slate-100 cursor-pointer'
                 }`}
                 aria-label={`Go to slide ${idx + 1}`}
               >
-                <span className={`block rounded-full transition-all duration-300 ${realIndex === idx ? 'w-5 h-2 bg-brand-primary' : 'w-2 h-2 bg-slate-300'}`} />
+                <span className={`block rounded-full transition-all duration-300 ${active === idx ? 'w-5 h-2 bg-brand-primary' : 'w-2 h-2 bg-slate-300'}`} />
               </button>
             ))}
+          </div>
+          {/* Right Arrow Button */}
+          <button
+            onClick={handleNext}
+            aria-label="Next Industry"
+            className="flex flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 bg-white border border-slate-200 hover:border-brand-primary text-slate-700 hover:text-brand-primary rounded-full items-center justify-center transition-all duration-300 cursor-pointer shadow-none"
+          >
+            <svg className="w-5 h-5 stroke-[2.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
           </div>
 
         </div>
@@ -1125,7 +984,7 @@ function IndustriesBenefit() {
           <ScrollReveal delay={100}>
             <Link
               to="/industries"
-              className="inline-flex items-center justify-center px-6 py-3 border border-slate-200 text-slate-700 font-extrabold text-xs uppercase tracking-wider rounded-xl hover:bg-slate-50 hover:text-brand-primary transition-all duration-300"
+              className="inline-flex items-center justify-center px-6 py-3 border border-white/30 text-white font-extrabold text-xs uppercase tracking-wider rounded-xl hover:bg-white hover:text-brand-primary transition-all duration-300"
             >
               Explore Full Sector Details
               <svg className="w-4 h-4 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1164,17 +1023,13 @@ function CustomerReviews() {
   ];
 
   return (
-    <section id="testimonials" className="pt-8 pb-28 bg-white relative overflow-hidden">
+    <section id="testimonials" className="bg-white pt-12 pb-14 relative overflow-hidden">
       {/* Subtle decorative elements */}
-      <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-slate-200 to-transparent" />
       <div className="absolute top-20 left-1/4 w-[500px] h-[500px] bg-brand-accent/[0.03] rounded-full blur-[120px] pointer-events-none" />
       <div className="absolute bottom-20 right-1/4 w-[400px] h-[400px] bg-blue-400/[0.03] rounded-full blur-[100px] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-        <ScrollReveal className="text-center max-w-2xl mx-auto mb-20">
-          <span className="inline-block px-4 py-1.5 rounded-full text-[11px] font-bold tracking-widest uppercase text-brand-accent border border-brand-accent/20 mb-5">
-            Testimonials
-          </span>
+        <ScrollReveal className="text-center max-w-2xl mx-auto mb-10">
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 leading-tight mb-5 tracking-tight">
             Trusted by Business Owners
           </h2>
@@ -1226,7 +1081,7 @@ function CustomerReviews() {
 // ─── CTA Section (Navy Contrast Block) ───
 function CTASection() {
   return (
-    <section id="cta-section" className="pt-16 pb-24 bg-white relative">
+    <section id="cta-section" className="bg-white pt-10 pb-14 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <ScrollReveal>
           <div className="relative rounded-[28px] sm:rounded-[40px] mx-0 sm:mx-8 lg:mx-12 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.15)] mt-8 md:mt-12">
@@ -1243,7 +1098,7 @@ function CTASection() {
                   <OptimizedImage
                     src="/images/business_professional_cutout.png"
                     alt="Business Automation Expert"
-                    className="w-full h-auto object-bottom drop-shadow-[0_20px_40px_rgba(0,0,0,0.5)] pointer-events-auto scale-110 sm:scale-[1.25] md:scale-[1.35] lg:scale-[1.45] origin-bottom transition-transform duration-500 md:hover:scale-[1.38] lg:hover:scale-[1.48]"
+                    className="w-full h-auto object-bottom pointer-events-auto scale-110 sm:scale-[1.25] md:scale-[1.35] lg:scale-[1.45] origin-bottom transition-transform duration-500 md:hover:scale-[1.38] lg:hover:scale-[1.48]"
                     width={600}
                     height={800}
                     sizes="(max-width: 768px) 256px, (max-width: 1024px) 450px, 600px"
@@ -1253,10 +1108,6 @@ function CTASection() {
 
               {/* Text Content */}
               <div className="w-full md:w-7/12 text-center md:text-left z-10 order-2 md:order-1 pt-0 pb-0">
-                <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-white/10 border border-white/20 backdrop-blur-md mb-4 sm:mb-6">
-                  <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-green-400 animate-pulse" />
-                  <span className="text-[10px] sm:text-xs font-bold text-white tracking-widest uppercase">Free Consultation</span>
-                </div>
                 
                 <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black text-white leading-[1.1] mb-3 sm:mb-5 tracking-tight">
                   Ready to Automate <br className="hidden lg:block"/> Your Business?

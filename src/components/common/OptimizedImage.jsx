@@ -29,6 +29,28 @@ export default function OptimizedImage({
 }) {
   const [useFallback, setUseFallback] = useState(false);
 
+  // Unsplash CDN: let the CDN resize + pick WebP/AVIF per screen (high-res on large displays)
+  if (src && src.startsWith('https://images.unsplash.com/')) {
+    const base = src.split('?')[0];
+    const url = (w) => `${base}?auto=format&fit=crop&q=80&w=${w}`;
+    return (
+      <img
+        src={url(1600)}
+        srcSet={[640, 960, 1280, 1600, 2000, 2400].map((w) => `${url(w)} ${w}w`).join(', ')}
+        sizes={sizes}
+        alt={alt}
+        className={className}
+        width={width}
+        height={height}
+        loading={loading}
+        fetchPriority={fetchPriority}
+        draggable={draggable}
+        decoding="async"
+        {...rest}
+      />
+    );
+  }
+
   // Only optimize images from /images/ directory that are PNGs
   const isOptimizable = src && src.startsWith('/images/') && src.endsWith('.png');
 
